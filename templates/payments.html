@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <div class="card-head">
+        <div>
+            <p class="eyebrow">Finances</p>
+            <h3>Paiements & quittances</h3>
+        </div>
+        <p class="muted">Mobile Money simulé, génération de références, suivi automatisé.</p>
+    </div>
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+            <label class="form-field">
+                <span>{{ field.label }}</span>
+                {{ field }}
+                {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+            </label>
+        {% endfor %}
+        <button type="submit" class="primary">Simuler un paiement</button>
+    </form>
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <div>
+            <p class="eyebrow">Transactions</p>
+            <h3>Historique</h3>
+        </div>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Catégorie</th>
+                <th>Montant</th>
+                <th>Méthode</th>
+                <th>Statut</th>
+                <th>Référence</th>
+                <th>Logement</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pay in payments %}
+                <tr>
+                    <td>{{ pay.get_category_display }}</td>
+                    <td>{{ pay.amount }} {{ pay.currency }}</td>
+                    <td>{{ pay.get_method_display }}</td>
+                    <td><span class="pill">{{ pay.get_status_display }}</span></td>
+                    <td>{{ pay.reference }}</td>
+                    <td>{{ pay.property|default:"-" }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">Aucune transaction.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="pagination">
+        {% if payments.has_previous %}
+            <a href="?page={{ payments.previous_page_number }}{% if q %}&q={{ q }}{% endif %}">Précédent</a>
+        {% endif %}
+        <span>Page {{ payments.number }} / {{ payments.paginator.num_pages }}</span>
+        {% if payments.has_next %}
+            <a href="?page={{ payments.next_page_number }}{% if q %}&q={{ q }}{% endif %}">Suivant</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

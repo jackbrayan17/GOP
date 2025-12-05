@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <div class="card-head">
+        <div>
+            <p class="eyebrow">Maintenance</p>
+            <h3>Tickets & interventions</h3>
+        </div>
+        <p class="muted">Signalement, assignation automatique, historique.</p>
+    </div>
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+            <label class="form-field">
+                <span>{{ field.label }}</span>
+                {{ field }}
+                {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+            </label>
+        {% endfor %}
+        <button type="submit" class="primary">Créer le ticket</button>
+    </form>
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <div>
+            <p class="eyebrow">Suivi en temps réel</p>
+            <h3>Interventions</h3>
+        </div>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Bien</th>
+                <th>Catégorie</th>
+                <th>Priorité</th>
+                <th>Assigné</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+                <tr>
+                    <td>{{ ticket.title }}</td>
+                    <td>{{ ticket.property.title }}</td>
+                    <td>{{ ticket.get_category_display }}</td>
+                    <td>{{ ticket.get_priority_display }}</td>
+                    <td>{{ ticket.assignee|default:"-" }}</td>
+                    <td><span class="pill">{{ ticket.get_status_display }}</span></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">Aucune intervention en cours.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="pagination">
+        {% if tickets.has_previous %}
+            <a href="?page={{ tickets.previous_page_number }}{% if q %}&q={{ q }}{% endif %}">Précédent</a>
+        {% endif %}
+        <span>Page {{ tickets.number }} / {{ tickets.paginator.num_pages }}</span>
+        {% if tickets.has_next %}
+            <a href="?page={{ tickets.next_page_number }}{% if q %}&q={{ q }}{% endif %}">Suivant</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

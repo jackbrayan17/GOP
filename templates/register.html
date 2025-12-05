@@ -1,0 +1,30 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Créer un compte - GOATE PEN's IMMO</title>
+    <link rel="stylesheet" href="{% static 'hub/style.css' %}">
+</head>
+<body class="auth-body">
+    <div class="auth-card">
+        <div class="brand-mark">IM</div>
+        <h1>Créer un compte</h1>
+        <p class="muted">Nouveau client ou locataire ? Créez votre accès.</p>
+        <form method="post" class="form-grid">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <label class="form-field">
+                    <span>{{ field.label }}</span>
+                    {{ field }}
+                    {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+                </label>
+            {% endfor %}
+            <button type="submit" class="primary">Créer</button>
+        </form>
+        <p class="muted">Déjà inscrit ? <a href="{% url 'login' %}">Connexion</a></p>
+    </div>
+</body>
+</html>

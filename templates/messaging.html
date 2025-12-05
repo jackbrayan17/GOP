@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <div class="card-head">
+        <div>
+            <p class="eyebrow">Messagerie temps réel</p>
+            <h3>Collaboration multi-acteurs</h3>
+        </div>
+        <p class="muted">WebSocket + AJAX pour notifier propriétaires, agences, prestataires, voyageurs.</p>
+    </div>
+    <div class="chat">
+        <div class="chat-messages" id="chatList">
+            {% for msg in messages %}
+                <div class="chat-item">
+                    <strong>{{ msg.sender.username }}</strong> → {{ msg.receiver.username }} :
+                    <span>{{ msg.subject }}</span>
+                    <p class="muted">{{ msg.body }}</p>
+                </div>
+            {% empty %}
+                <div class="empty-chat">
+                    <span class="muted">📭 Aucun message</span>
+                </div>
+            {% endfor %}
+        </div>
+        <div id="typing" class="muted" style="display:none;">Quelqu'un écrit...</div>
+        <form id="chatForm" class="chat-form">
+            <label class="form-field">
+                <span>Destinataire</span>
+                <select name="receiver" id="receiverField">
+                    {% for u in users %}
+                        <option value="{{ u.id }}">{{ u.username }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="form-field">
+                <span>Bien concerné</span>
+                <select id="propertyField">
+                    <option value="">(Optionnel) Choisir un bien</option>
+                    {% for prop in properties %}
+                        <option value="{{ prop.id }}">{{ prop.title }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="form-field">
+                <span>Objet</span>
+                <input type="text" id="subjectField" placeholder="Intervention, réservation, quittance">
+            </label>
+            <label class="form-field">
+                <span>Message</span>
+                <textarea id="bodyField" rows="2" placeholder="Votre message..."></textarea>
+            </label>
+            <button class="primary" type="submit">Envoyer</button>
+        </form>
+    </div>
+</section>
+
+<script>
+    const wsScheme = window.location.protocol === "https:" ? "wss" : "ws";
+    const socket = new WebSocket(wsScheme + "://" + window.location.host + "/ws/messaging/");
+    const chatList = document.getElementById("chatList");
+    const typing = document.getElementById("typing");
+    socket.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        if (data.typing) {
+            typing.style.display = "block";
+            typing.innerText = data.typing + " est en train d'écrire...";
+            setTimeout(() => typing.style.display = "none", 1500);
+            return;
+        }
+        const item = document.createElement("div");
+        item.className = "chat-item";
+        item.innerHTML = `<strong>${data.sender}</strong> → ${data.receiver} : <span>${data.subject}</span><p class="muted">${data.body}</p>`;
+        chatList.prepend(item);
+    };
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        socket.send(JSON.stringify({
+            sender: "{{ request.user.id }}",
+            receiver: document.getElementById("receiverField").value,
+            subject: document.getElementById("subjectField").value || "Message",
+            body: document.getElementById("bodyField").value || "",
+            property: document.getElementById("propertyField").value || null,
+        }));
+        document.getElementById("bodyField").value = "";
+    });
+    document.getElementById("bodyField").addEventListener("input", () => {
+        socket.send(JSON.stringify({
+            action: "typing",
+            sender_name: "{{ request.user.username }}",
+        }));
+    });
+</script>
+{% endblock %}

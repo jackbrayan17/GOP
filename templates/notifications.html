@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <div class="card-head">
+        <div>
+            <p class="eyebrow">Notifications</p>
+            <h3>Alertes messages, tickets, paiements</h3>
+        </div>
+    </div>
+    <div class="notification-list">
+        {% for n in notifications %}
+            <div class="mini-card">
+                <strong>{{ n.title }}</strong>
+                <p class="muted">{{ n.body }}</p>
+            </div>
+        {% empty %}
+            <p class="muted">Aucune notification.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

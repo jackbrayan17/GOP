@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Connexion plateforme immobilière Mobile Money, Cameroon Yaoundé">
+    <title>Connexion - Immo Afrique</title>
+    <link rel="stylesheet" href="{% static 'hub/style.css' %}">
+</head>
+<body class="auth-body">
+    <div class="auth-card">
+        <div class="brand-mark">IM</div>
+        <h1>Connexion</h1>
+        <p class="muted">Identifiez-vous avec un rôle (demo1234).</p>
+        <form method="post" class="form-grid">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <label class="form-field">
+                <span>Nom d'utilisateur</span>
+                {{ form.username }}
+            </label>
+            <label class="form-field">
+                <span>Mot de passe</span>
+                {{ form.password }}
+            </label>
+            <button type="submit" class="primary">Se connecter</button>
+        </form>
+        <p class="muted" style="margin-top:10px;">Nouveau ? <a href="{% url 'register' %}">Créer un compte</a></p>
+    </div>
+</body>
+</html>

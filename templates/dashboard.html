@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">Vision Afrique</p>
+        <h1>Gestion immobilière unifiée</h1>
+        <p class="lead">Collaboration multi-acteurs, Mobile Money natif, location longue et courte durée. Transparence, traçabilité et efficacité.</p>
+        <div class="chips">
+            <span class="chip">Mobile Money</span>
+            <span class="chip">Check-in/out auto</span>
+            <span class="chip">Messagerie</span>
+        </div>
+    </div>
+    <div class="hero-card">
+        <p class="eyebrow">Sécurité & Traçabilité</p>
+        <ul class="mini-list">
+            <li>OTP / biométrie prêts à intégrer</li>
+            <li>Audit log temps réel</li>
+            <li>Chiffrement & paiements simulés</li>
+        </ul>
+    </div>
+</section>
+
+<section class="grid metrics">
+    <div class="card metric">
+        <p>Biens actifs</p>
+        <h2>{{ metrics.total_properties }}</h2>
+        <small>Occupés : {{ metrics.occupied }} ({{ metrics.occupancy }}%)</small>
+    </div>
+    <div class="card metric">
+        <p>Revenus récurrents</p>
+        <h2>{{ metrics.monthly_recurring|floatformat:0 }} XOF</h2>
+        <small>Loyers mensuels</small>
+    </div>
+    <div class="card metric">
+        <p>Revenus courte durée</p>
+        <h2>{{ metrics.short_term_revenue|floatformat:0 }} XOF</h2>
+        <small>Bookings cumulés</small>
+    </div>
+    <div class="card metric">
+        <p>Paiements confirmés</p>
+        <h2>{{ metrics.paid_volume|floatformat:0 }} XOF</h2>
+        <small>Mobile Money simulé</small>
+    </div>
+    <div class="card metric">
+        <p>Tickets ouverts</p>
+        <h2>{{ metrics.open_tickets }}</h2>
+        <small>Assignations automatisées</small>
+    </div>
+</section>
+
+<section class="grid two">
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <p class="eyebrow">Mensuel</p>
+                <h3>Flux de revenus</h3>
+            </div>
+        </div>
+        <div class="spark">
+            {% for value in revenue_series %}
+                {% widthratio value revenue_max 100 as pct %}
+                <div class="spark-bar" style="height: calc({{ pct }}% + 6px)" title="M{{ forloop.counter }}: {{ value|floatformat:0 }}"></div>
+            {% endfor %}
+        </div>
+        <p class="muted">Courbe simplifiée sur 12 mois (loyers + réservations payées).</p>
+    </div>
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <p class="eyebrow">Alertes</p>
+                <h3>Interventions & incidents</h3>
+            </div>
+        </div>
+        <ul class="mini-list">
+            {% for ticket in tickets %}
+                <li>
+                    <strong>{{ ticket.title }}</strong> · {{ ticket.property.title }} · {{ ticket.get_priority_display }} · {{ ticket.get_status_display }}
+                </li>
+            {% empty %}
+                <li>Aucune intervention</li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+
+<section class="grid two">
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <p class="eyebrow">Pipeline long séjour</p>
+                <h3>Biens & contrats</h3>
+            </div>
+        </div>
+        <ul class="mini-list">
+            {% for prop in properties %}
+                <li>
+                    <strong>{{ prop.title }}</strong> · {{ prop.city }} · {{ prop.rooms }} pièces · <span class="pill">{{ prop.get_status_display }}</span>
+                </li>
+            {% empty %}
+                <li>Ajoutez un bien pour commencer.</li>
+            {% endfor %}
+        </ul>
+    </div>
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <p class="eyebrow">Courte durée</p>
+                <h3>Réservations</h3>
+            </div>
+        </div>
+        <ul class="mini-list">
+            {% for booking in bookings %}
+                <li>
+                    <strong>{{ booking.property.title }}</strong> · {{ booking.check_in }} → {{ booking.check_out }} · {{ booking.amount }} {{ booking.currency }}
+                </li>
+            {% empty %}
+                <li>Aucune réservation pour le moment.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <div>
+            <p class="eyebrow">Finances</p>
+            <h3>Paiements récents</h3>
+        </div>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Catégorie</th>
+                <th>Montant</th>
+                <th>Méthode</th>
+                <th>Statut</th>
+                <th>Référence</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pay in payments %}
+                <tr>
+                    <td>{{ pay.get_category_display }}</td>
+                    <td>{{ pay.amount }} {{ pay.currency }}</td>
+                    <td>{{ pay.get_method_display }}</td>
+                    <td>{{ pay.get_status_display }}</td>
+                    <td>{{ pay.reference }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">Aucun paiement pour l'instant.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <div class="card-head">
+        <div>
+            <p class="eyebrow">Inventaire</p>
+            <h3>Biens & contrats</h3>
+        </div>
+        <p class="muted">Centralisez maisons, appartements et villas.</p>
+    </div>
+    <form method="get" class="form-grid">
+        <label class="form-field">
+            <span>Recherche</span>
+            <input type="text" name="q" value="{{ q }}" placeholder="Titre du bien">
+        </label>
+        <label class="form-field">
+            <span>Ville</span>
+            <input type="text" name="city" value="{{ city }}" placeholder="Ville">
+        </label>
+        <button class="ghost" type="submit">Filtrer</button>
+    </form>
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <label class="form-field">
+                <span>{{ field.label }}</span>
+                {{ field }}
+                {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+            </label>
+        {% endfor %}
+        <button type="submit" class="primary">Ajouter le bien</button>
+    </form>
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <div>
+            <p class="eyebrow">Gestion collaborative</p>
+            <h3>Liste des biens</h3>
+        </div>
+    </div>
+    <table class="table" itemscope itemtype="https://schema.org/Accommodation">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Ville</th>
+                <th>Statut</th>
+                <th>Loyer mensuel</th>
+                <th>Tarif nuit</th>
+                <th>Short stay</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for prop in properties %}
+                <tr>
+                    <td itemprop="name">{{ prop.title }}</td>
+                    <td itemprop="address">{{ prop.city }}</td>
+                    <td><span class="pill">{{ prop.get_status_display }}</span></td>
+                    <td itemprop="price">{{ prop.monthly_rent }}</td>
+                    <td>{{ prop.nightly_rate }}</td>
+                    <td>{{ prop.short_stay_enabled|yesno:"Oui,Non" }}</td>
+                </tr>
+                <script type="application/ld+json">
+                {
+                    "@context": "https://schema.org",
+                    "@type": "LodgingBusiness",
+                    "name": "{{ prop.title|escapejs }}",
+                    "address": "{{ prop.city|escapejs }}, {{ prop.country|default:'Cameroon'|escapejs }}",
+                    "priceRange": "{{ prop.nightly_rate }} XAF",
+                    "numberOfRooms": "{{ prop.rooms }}",
+                    "url": "{{ canonical_url }}"
+                }
+                </script>
+            {% empty %}
+                <tr><td colspan="6">Ajoutez un premier bien.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="pagination">
+        {% if properties.has_previous %}
+            <a href="?page={{ properties.previous_page_number }}&q={{ q }}&city={{ city }}">Précédent</a>
+        {% endif %}
+        <span>Page {{ properties.number }} / {{ properties.paginator.num_pages }}</span>
+        {% if properties.has_next %}
+            <a href="?page={{ properties.next_page_number }}&q={{ q }}&city={{ city }}">Suivant</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

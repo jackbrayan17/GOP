@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <div class="card-head">
+        <div>
+            <p class="eyebrow">Choix client</p>
+            <h3>Marketplace des biens</h3>
+        </div>
+        <p class="muted">Sélectionnez un logement et réservez en 1 clic (Mobile Money simulé).</p>
+    </div>
+    <div class="cards-grid">
+        {% for prop in properties %}
+            <article class="mini-card" onclick="openModal({{ forloop.counter0 }})">
+                <p class="eyebrow">{{ prop.city }}</p>
+                <h4>{{ prop.title }}</h4>
+                <p class="muted">{{ prop.description|default:"Logement prêt à louer." }}</p>
+                <p><strong>{{ prop.nightly_rate }} XAF</strong> / nuit · {{ prop.rooms }} pièces</p>
+                <p class="muted">Min nuits: {{ prop.min_nights }}{% if prop.seasonal_discount_percent %} · Promo: -{{ prop.seasonal_discount_percent }}%{% endif %}</p>
+                {% if prop.blackout_dates %}
+                    <p class="muted">Dates bloquées: {{ prop.blackout_dates|join:", " }}</p>
+                {% endif %}
+                <form method="post" onclick="event.stopPropagation();">
+                    {% csrf_token %}
+                    <input type="hidden" name="property_id" value="{{ prop.id }}">
+                    <button class="primary" type="submit">Réserver maintenant</button>
+                </form>
+            </article>
+        {% empty %}
+            <p class="muted">Aucun bien disponible pour l'instant.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% for prop in properties %}
+<div class="modal hidden" id="modal-{{ forloop.counter0 }}">
+    <div class="modal-content">
+        <button class="ghost close" onclick="closeModal({{ forloop.counter0 }})">X</button>
+        <p class="eyebrow">{{ prop.city }}</p>
+        <h3>{{ prop.title }}</h3>
+        <div class="gallery">
+            {% for img in prop.images|slice:":5" %}
+                <img src="{{ img }}" alt="{{ prop.title }} image {{ forloop.counter }}">
+            {% empty %}
+                <div class="muted">Pas d'image disponible.</div>
+            {% endfor %}
+            {% if prop.video_url %}
+                <video controls width="100%"><source src="{{ prop.video_url }}"></video>
+            {% endif %}
+        </div>
+        <p>{{ prop.description }}</p>
+    </div>
+</div>
+{% endfor %}
+
+<script>
+function openModal(i){ document.getElementById("modal-"+i).classList.remove("hidden"); }
+function closeModal(i){ document.getElementById("modal-"+i).classList.add("hidden"); }
+</script>
+{% endblock %}

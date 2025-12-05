@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <div class="card-head">
+        <div>
+            <p class="eyebrow">Courte durée</p>
+            <h3>Réservations</h3>
+        </div>
+        <p class="muted">Paiement anticipé, check-in/out automatisé, ménage assigné.</p>
+    </div>
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+            <label class="form-field">
+                <span>{{ field.label }}</span>
+                {{ field }}
+                {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+            </label>
+        {% endfor %}
+        <div class="progress">
+            <span class="pill">Étape 1: Infos</span>
+            <span class="pill">Étape 2: Dates</span>
+            <span class="pill">Étape 3: Paiement simulé</span>
+        </div>
+        <button type="submit" class="primary">Créer la réservation</button>
+    </form>
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <div>
+            <p class="eyebrow">Suivi</p>
+            <h3>Calendrier des séjours</h3>
+        </div>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Logement</th>
+                <th>Voyageur</th>
+                <th>Dates</th>
+                <th>Montant</th>
+                <th>Après remise</th>
+                <th>Ménage</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.property.title }}</td>
+                    <td>{{ booking.traveler.username }}</td>
+                    <td>{{ booking.check_in }} → {{ booking.check_out }}</td>
+                    <td>{{ booking.amount }} {{ booking.currency }}</td>
+                    <td>{{ booking.total_after_discount }} {{ booking.currency }}</td>
+                    <td>{{ booking.cleaning_assignee|default:"-" }}</td>
+                    <td><span class="pill">{{ booking.get_status_display }}</span></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">Aucune réservation.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="pagination">
+        {% if bookings.has_previous %}
+            <a href="?page={{ bookings.previous_page_number }}&q={{ q }}">Précédent</a>
+        {% endif %}
+        <span>Page {{ bookings.number }} / {{ bookings.paginator.num_pages }}</span>
+        {% if bookings.has_next %}
+            <a href="?page={{ bookings.next_page_number }}&q={{ q }}">Suivant</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
